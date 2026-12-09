@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>World Map Editor</title>
+<style>
+  :root { --bg:#1b1d22; --panel:#24272e; --line:#3a3f49; --text:#e8e6e1; --muted:#9aa0a8; --accent:#e9b44c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.4 system-ui, Segoe UI, sans-serif; background:var(--bg); color:var(--text); display:flex; height:100vh; overflow:hidden; }
+  #mapwrap { flex:1; position:relative; overflow:hidden; }
+  svg { width:100%; height:100%; display:block; user-select:none; }
+  #side { width:300px; background:var(--panel); border-left:1px solid var(--line); padding:14px; overflow-y:auto; }
+  h1 { font-size:16px; margin:0 0 4px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:18px 0 8px; }
+  button, select, input { font:inherit; color:var(--text); background:#2f333c; border:1px solid var(--line); border-radius:6px; padding:5px 9px; }
+  button { cursor:pointer; } button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); color:#1b1d22; border-color:var(--accent); font-weight:600; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:6px; }
+  label { display:block; color:var(--muted); font-size:12px; margin:8px 0 3px; }
+  input[type=text], select { width:100%; }
+  input[type=range] { width:100%; padding:0; }
+  #status { font-size:12px; color:var(--muted); margin-top:4px; min-height:1.2em; }
+  #status.dirty { color:var(--accent); }
+  .legend div { display:flex; align-items:center; gap:8px; font-size:12px; margin:3px 0; }
+  .sw { width:16px; height:12px; border-radius:3px; border:1px solid #0005; }
+  .hint { font-size:12px; color:var(--muted); }
+  #hud { position:absolute; left:10px; bottom:10px; background:#000a; padding:6px 10px; border-radius:6px; font-size:12px; pointer-events:none; }
+  .zone { stroke:#1b1d22; stroke-width:12; cursor:pointer; }
+  .zone.sel { stroke:#fff; stroke-width:22; }
+  .vtx { fill:#fff; stroke:#1b1d22; stroke-width:8; cursor:move; }
+  .town { cursor:move; }
+  .hot { cursor:move; }
+  .lbl { font-weight:600; paint-order:stroke; stroke:#0009; stroke-width:14px; fill:#fff; pointer-events:none; }
+  .zl { font-size:150px; font-weight:700; fill:#0008; pointer-events:none; text-anchor:middle; }
+  .road { stroke:#f6ecd0; stroke-width:18; stroke-dasharray:60 40; fill:none; pointer-events:none; opacity:.85; }
+  .roadlbl { font-size:90px; fill:#f6ecd0; text-anchor:middle; paint-order:stroke; stroke:#000a; stroke-width:10px; pointer-events:none; }
+</style>
+</head>
+<body>
+<div id="mapwrap">
+  <svg id="svg"></svg>
+  <div id="hud"></div>
+</div>
+<div id="side">
+  <h1>World Map Editor</h1>
+  <div class="row"><button class="primary" id="save">Save</button><button id="undo">Undo</button><button id="reload">Reload saved</button></div>
+  <div id="status"></div>
+
+  <h2>Colour zones by</h2>
+  <div class="row"><select id="mode"><option value="stage">Stage</option><option value="danger">Danger</option></select></div>
+  <div class="row"><label style="margin:0"><input type="checkbox" id="showRoads" checked> Roads and travel times</label></div>
+  <div class="legend" id="legend"></div>
+
+  <h2>Selected</h2>
+  <div id="props" class="hint">Click a zone, town or hotspot.</div>
+
+  <h2>Add</h2>
+  <div class="row"><button id="addTown">Town</button><button id="addHot">Hotspot</button><button id="addZone">Zone</button></div>
+
+  <h2>World size</h2>
+  <div class="row">
+    <input type="number" id="ww" style="width:80px" step="500"> x <input type="number" id="wh" style="width:80px" step="500"> m
+  </div>
+  <div class="hint" id="sizeinfo"></div>
+
+  <h2>How to use</h2>
+  <div class="hint">
+    Drag towns, hotspots and the white zone corners. Corners shared by two zones move together.<br>
+    Double-click a zone edge to add a corner. Right-click a corner to remove it.<br>
+    Scroll to zoom, drag empty space to pan.<br>
+    Ctrl+S saves, Ctrl+Z undoes.
+  </div>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('svg');
+const RUN_SPEED = 6;      // m/s, guess for a running player
+const STAGE_COL = { 'Starter':'#7cc576', 'Early':'#b5d36a', 'Early to mid':'#e3d15a', 'Mid':'#eea84a', 'Mid to late':'#e2773f', 'Late':'#c2453b', 'Special':'#8db8ea' };
+let data, history = [], sel = null, dirty = false, view = null;
+
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const clone = o => JSON.parse(JSON.stringify(o));
+function dangerCol(d) { // 0 green -> 5 orange -> 10 deep red/purple
+  const stops = [[0,[110,200,110]],[3,[220,210,90]],[6,[235,130,60]],[8,[200,55,50]],[10,[120,30,90]]];
+  for (let i = 1; i < stops.length; i++) if (d <= stops[i][0]) {
+    const [a, ca] = stops[i-1], [b, cb] = stops[i], t = (d - a) / (b - a);
+    return `rgb(${ca.map((c,j)=>Math.round(c+(cb[j]-c)*t)).join(',')})`;
+  }
+  return 'rgb(120,30,90)';
+}
+const zoneCol = z => document.getElementById('mode').value === 'stage' ? (STAGE_COL[z.stage] || '#888') : dangerCol(z.danger);
+
+function snapshot() { history.push(clone(data)); if (history.length > 100) history.shift(); }
+function markDirty() { dirty = true; setStatus('Unsaved changes', true); }
+function setStatus(t, d) { const s = document.getElementById('status'); s.textContent = t; s.className = d ? 'dirty' : ''; }
+
+function pointInPoly(x, y, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function polyArea(p) { let a = 0; for (let i = 0; i < p.length; i++) { const [x1,y1] = p[i], [x2,y2] = p[(i+1)%p.length]; a += x1*y2 - x2*y1; } return Math.abs(a/2); }
+function centroid(p) { let x=0,y=0; p.forEach(q=>{x+=q[0];y+=q[1];}); return [x/p.length, y/p.length]; }
+function zoneAt(x, y) { const z = data.zones.find(z => pointInPoly(x, y, z.polygon)); return z ? z.id : null; }
+const fmtKm = m => (m/1000).toFixed(1) + ' km';
+const fmtMin = m => Math.round(m / RUN_SPEED / 60) + ' min';
+
+function toWorld(evt) { const pt = svg.createSVGPoint(); pt.x = evt.clientX; pt.y = evt.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+function setView() { svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`); }
+
+function render() {
+  svg.innerHTML = '';
+  const W = data.world.width, H = data.world.height;
+  el('rect', { x:-2000, y:-2000, width:W+4000, height:H+4000, fill:'#2a5677' }, svg);         // sea / outside
+  el('rect', { x:0, y:0, width:W, height:H, fill:'#6b6253' }, svg);                            // unassigned land
+  const grid = el('g', { opacity:.25 }, svg);
+  for (let x = 0; x <= W; x += 1000) el('line', { x1:x, y1:0, x2:x, y2:H, stroke:'#fff', 'stroke-width':6 }, grid);
+  for (let y = 0; y <= H; y += 1000) el('line', { x1:0, y1:y, x2:W, y2:y, stroke:'#fff', 'stroke-width':6 }, grid);
+  for (let x = 0; x < W; x += 1000) { const t = el('text', { x:x+40, y:-60, 'font-size':110, fill:'#fff9' }, svg); t.textContent = (x/1000)+' km'; }
+
+  data.zones.forEach(z => {
+    const p = el('polygon', { points: z.polygon.map(q=>q.join(',')).join(' '), fill: zoneCol(z), class: 'zone' + (sel && sel.type==='zone' && sel.id===z.id ? ' sel' : ''), 'fill-opacity': .85 }, svg);
+    p.addEventListener('mousedown', e => { if (e.button) return; e.stopPropagation(); select('zone', z.id); startPan(e); });
+    p.addEventListener('dblclick', e => { e.stopPropagation(); addVertex(z, toWorld(e)); });
+    const [cx, cy] = centroid(z.polygon);
+    const t = el('text', { x:cx, y:cy, class:'zl' }, svg); t.textContent = z.name;
+    const t2 = el('text', { x:cx, y:cy+150, class:'zl', 'font-size':100 }, svg); t2.textContent = `${z.stage} · danger ${z.danger}`;
+  });
+
+  if (document.getElementById('showRoads').checked) data.roads.forEach(([a, b]) => {
+    const A = data.settlements.find(s=>s.id===a), B = data.settlements.find(s=>s.id===b); if (!A || !B) return;
+    el('line', { x1:A.x, y1:A.y, x2:B.x, y2:B.y, class:'road' }, svg);
+    const d = Math.hypot(A.x-B.x, A.y-B.y);
+    const t = el('text', { x:(A.x+B.x)/2, y:(A.y+B.y)/2 - 30, class:'roadlbl' }, svg); t.textContent = `${fmtKm(d)} · ${fmtMin(d)}`;
+  });
+
+  data.hotspots.forEach(h => {
+    const g = el('g', { class:'hot' }, svg);
+    el('circle', { cx:h.x, cy:h.y, r:h.radius, fill:dangerCol(h.danger), 'fill-opacity':.55, stroke: sel && sel.id===h.id ? '#fff' : '#000', 'stroke-width': sel && sel.id===h.id ? 20 : 10, 'stroke-dasharray':'40 25' }, g);
+    const t = el('text', { x:h.x, y:h.y - h.radius - 30, 'font-size':90, 'text-anchor':'middle', class:'lbl' }, g); t.textContent = h.name;
+    g.addEventListener('mousedown', e => startDrag(e, 'hotspot', h));
+  });
+
+  data.settlements.forEach(s => {
+    const g = el('g', { class:'town' }, svg);
+    const big = s.kind === 'capital', r = big ? 110 : 80, on = sel && sel.id === s.id;
+    if (big) el('polygon', { points: star(s.x, s.y, r*1.4, r*.6), fill:'#ffd75e', stroke: on ? '#fff' : '#000', 'stroke-width': on ? 22 : 12 }, g);
+    else el('circle', { cx:s.x, cy:s.y, r, fill:'#fff3d6', stroke: on ? '#e9b44c' : '#000', 'stroke-width': on ? 26 : 12 }, g);
+    const t = el('text', { x:s.x + r + 40, y:s.y + 40, 'font-size':120, class:'lbl' }, g); t.textContent = s.name;
+    g.addEventListener('mousedown', e => startDrag(e, 'settlement', s));
+  });
+
+  if (sel && sel.type === 'zone') {
+    const z = data.zones.find(z=>z.id===sel.id);
+    if (z) z.polygon.forEach((q, i) => {
+      const v = el('rect', { x:q[0]-45, y:q[1]-45, width:90, height:90, class:'vtx' }, svg);
+      v.addEventListener('mousedown', e => startDrag(e, 'vertex', { zone:z, i }));
+      v.addEventListener('contextmenu', e => { e.preventDefault(); if (z.polygon.length > 3) { snapshot(); z.polygon.splice(i,1); markDirty(); render(); } });
+    });
+  }
+  renderLegend(); renderProps();
+}
+function star(cx, cy, R, r) { const p=[]; for (let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r:R; p.push(`${cx+rr*Math.cos(a)},${cy+rr*Math.sin(a)}`);} return p.join(' '); }
+
+function renderLegend() {
+  const L = document.getElementById('legend'); L.innerHTML = '';
+  if (document.getElementById('mode').value === 'stage') Object.entries(STAGE_COL).forEach(([k,c]) => L.innerHTML += `<div><span class="sw" style="background:${c}"></span>${k}</div>`);
+  else [0,2,4,6,8,10].forEach(d => L.innerHTML += `<div><span class="sw" style="background:${dangerCol(d)}"></span>Danger ${d}${d===0?' (safe)':d===10?' (deadliest)':''}</div>`);
+}
+
+function renderProps() {
+  const P = document.getElementById('props');
+  if (!sel) { P.innerHTML = 'Click a zone, town or hotspot.'; P.className='hint'; return; }
+  P.className = '';
+  const obj = sel.type==='zone' ? data.zones.find(o=>o.id===sel.id) : sel.type==='settlement' ? data.settlements.find(o=>o.id===sel.id) : data.hotspots.find(o=>o.id===sel.id);
+  if (!obj) { sel = null; return renderProps(); }
+  let h = `<label>Name</label><input type="text" id="p_name" value="${obj.name.replace(/"/g,'&quot;')}">`;
+  if (sel.type === 'zone') {
+    const area = polyArea(obj.polygon) / 1e6;
+    h += `<label>Stage</label><select id="p_stage">${data.stages.map(s=>`<option ${s===obj.stage?'selected':''}>${s}</option>`).join('')}</select>`;
+    h += `<label>Danger: <b id="dv">${obj.danger}</b></label><input type="range" min="0" max="10" id="p_danger" value="${obj.danger}">`;
+    const towns = data.settlements.filter(s=>s.zone===obj.id).map(s=>s.name).join(', ') || 'none';
+    h += `<p class="hint">Area: ${area.toFixed(1)} km²<br>Towns: ${towns}</p>`;
+  } else if (sel.type === 'settlement') {
+    h += `<label>Kind</label><select id="p_kind">${['town','capital','village','outpost'].map(k=>`<option ${k===obj.kind?'selected':''}>${k}</option>`).join('')}</select>`;
+    const z = data.zones.find(z=>z.id===obj.zone);
+    h += `<p class="hint">In zone: ${z ? z.name : 'none (outside every zone)'}</p>`;
+    h += `<label>Road to</label><div class="row"><select id="p_road" style="flex:1"><option value="">choose a town</option>${data.settlements.filter(s=>s.id!==obj.id).map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></div>`;
+    const myRoads = data.roads.filter(r=>r.includes(obj.id));
+    h += myRoads.map(r => { const o = data.settlements.find(s=>s.id===(r[0]===obj.id?r[1]:r[0])); return `<div class="row hint">Road to ${o?o.name:'?'} <button data-rm="${data.roads.indexOf(r)}">remove</button></div>`; }).join('');
+  } else {
+    h += `<label>Danger: <b id="dv">${obj.danger}</b></label><input type="range" min="0" max="10" id="p_danger" value="${obj.danger}">`;
+    h += `<label>Radius: <b id="rv">${obj.radius}</b> m</label><input type="range" min="50" max="1200" step="10" id="p_radius" value="${obj.radius}">`;
+  }
+  h += `<div class="row" style="margin-top:10px"><button id="p_del">Delete</button></div>`;
+  P.innerHTML = h;
+  const on = (id, ev, fn) => { const e = document.getElementById(id); if (e) e.addEventListener(ev, fn); };
+  on('p_name', 'focus', snapshot);
+  on('p_name', 'input', e => { obj.name = e.target.value; markDirty(); renderSoon(); });
+  on('p_stage', 'change', e => { snapshot(); obj.stage = e.target.value; markDirty(); render(); });
+  on('p_danger', 'pointerdown', snapshot);
+  on('p_danger', 'input', e => { obj.danger = +e.target.value; document.getElementById('dv').textContent = obj.danger; markDirty(); renderSoon(); });
+  on('p_radius', 'pointerdown', snapshot);
+  on('p_radius', 'input', e => { obj.radius = +e.target.value; document.getElementById('rv').textContent = obj.radius; markDirty(); renderSoon(); });
+  on('p_kind', 'change', e => { snapshot(); obj.kind = e.target.value; markDirty(); render(); });
+  on('p_road', 'change', e => { if (!e.target.value) return; snapshot(); data.roads.push([obj.id, e.target.value]); markDirty(); render(); });
+  P.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { snapshot(); data.roads.splice(+b.dataset.rm, 1); markDirty(); render(); });
+  on('p_del', 'click', () => {
+    snapshot();
+    if (sel.type==='zone') data.zones = data.zones.filter(o=>o!==obj);
+    if (sel.type==='settlement') { data.settlements = data.settlements.filter(o=>o!==obj); data.roads = data.roads.filter(r=>!r.includes(obj.id)); }
+    if (sel.type==='hotspot') data.hotspots = data.hotspots.filter(o=>o!==obj);
+    sel = null; markDirty(); render();
+  });
+}
+// Re-render the map without rebuilding the side panel (keeps typing focus).
+let rs = null;
+function renderSoon() { if (rs) return; rs = requestAnimationFrame(() => { rs = null; const keep = renderProps; renderProps = () => {}; render(); renderProps = keep; }); }
+
+function select(type, id) { sel = { type, id }; render(); }
+
+// ---------- dragging and panning ----------
+let drag = null;
+function startDrag(e, type, obj) {
+  if (e.button) return; e.stopPropagation();
+  snapshot();
+  const p = toWorld(e);
+  if (type === 'vertex') {
+    const [vx, vy] = obj.zone.polygon[obj.i];
+    const linked = []; // every corner sitting on this spot, in any zone
+    data.zones.forEach(z => z.polygon.forEach((q, i) => { if (Math.hypot(q[0]-vx, q[1]-vy) < 1) linked.push(q); }));
+    drag = { type, linked, ox: p.x - vx, oy: p.y - vy, moved:false };
+  } else {
+    drag = { type, obj, ox: p.x - obj.x, oy: p.y - obj.y, moved:false };
+    sel = { type, id: obj.id }; render();
+  }
+}
+function startPan(e) { drag = { type:'pan', sx:e.clientX, sy:e.clientY, vx:view.x, vy:view.y }; }
+svg.addEventListener('mousedown', e => { if (e.button) return; sel = null; render(); startPan(e); });
+window.addEventListener('mousemove', e => {
+  const p = toWorld(e);
+  document.getElementById('hud').textContent = `x ${(p.x/1000).toFixed(2)} km, y ${(p.y/1000).toFixed(2)} km`;
+  if (!drag) return;
+  if (drag.type === 'pan') {
+    const k = view.w / svg.clientWidth;
+    view.x = drag.vx - (e.clientX - drag.sx) * k; view.y = drag.vy - (e.clientY - drag.sy) * k; setView(); return;
+  }
+  const nx = Math.round(p.x - drag.ox), ny = Math.round(p.y - drag.oy);
+  drag.moved = true;
+  if (drag.type === 'vertex') drag.linked.forEach(q => { q[0] = nx; q[1] = ny; });
+  else { drag.obj.x = nx; drag.obj.y = ny; }
+  renderSoon();
+});
+window.addEventListener('mouseup', () => {
+  if (!drag) return;
+  if (drag.type !== 'pan') {
+    if (drag.moved) {
+      if (drag.type === 'settlement') drag.obj.zone = zoneAt(drag.obj.x, drag.obj.y);
+      if (drag.type === 'vertex') data.settlements.forEach(s => s.zone = zoneAt(s.x, s.y));
+      markDirty();
+    } else history.pop();
+    render();
+  }
+  drag = null;
+});
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const p = toWorld(e), f = e.deltaY > 0 ? 1.15 : 1/1.15;
+  view.x = p.x - (p.x - view.x) * f; view.y = p.y - (p.y - view.y) * f; view.w *= f; view.h *= f; setView();
+}, { passive:false });
+
+function addVertex(z, p) {
+  let best = 0, bd = Infinity;
+  z.polygon.forEach((a, i) => { const b = z.polygon[(i+1)%z.polygon.length];
+    const t = Math.max(0, Math.min(1, ((p.x-a[0])*(b[0]-a[0])+(p.y-a[1])*(b[1]-a[1])) / ((b[0]-a[0])**2+(b[1]-a[1])**2 || 1)));
+    const d = Math.hypot(p.x-(a[0]+t*(b[0]-a[0])), p.y-(a[1]+t*(b[1]-a[1]))); if (d < bd) { bd = d; best = i; } });
+  snapshot(); z.polygon.splice(best+1, 0, [Math.round(p.x), Math.round(p.y)]); markDirty(); select('zone', z.id);
+}
+
+// ---------- add buttons ----------
+const mid = () => [Math.round(view.x + view.w/2), Math.round(view.y + view.h/2)];
+const uid = p => p + '_' + Math.random().toString(36).slice(2, 7);
+document.getElementById('addTown').onclick = () => { snapshot(); const [x,y] = mid(); const s = { id:uid('town'), name:'New town', kind:'town', x, y, zone:zoneAt(x,y) }; data.settlements.push(s); markDirty(); select('settlement', s.id); };
+document.getElementById('addHot').onclick = () => { snapshot(); const [x,y] = mid(); const h = { id:uid('hot'), name:'New hotspot', danger:5, x, y, radius:250 }; data.hotspots.push(h); markDirty(); select('hotspot', h.id); };
+document.getElementById('addZone').onclick = () => { snapshot(); const [x,y] = mid(); const z = { id:uid('zone'), name:'New zone', stage:'Mid', danger:5, polygon:[[x-600,y-600],[x+600,y-600],[x+600,y+600],[x-600,y+600]] }; data.zones.push(z); markDirty(); select('zone', z.id); };
+
+// ---------- save, load, undo ----------
+async function load() {
+  data = await (await fetch('/data')).json();
+  history = []; dirty = false; setStatus('Loaded the saved map');
+  if (!view) { const W = data.world.width, H = data.world.height; view = { x:-400, y:-400, w:W+800, h:H+800 }; setView(); }
+  document.getElementById('ww').value = data.world.width; document.getElementById('wh').value = data.world.height;
+  sizeInfo(); render();
+}
+async function save() {
+  const r = await fetch('/save', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+  if (r.ok) { dirty = false; setStatus('Saved at ' + new Date().toLocaleTimeString()); } else setStatus('Save failed: ' + await r.text(), true);
+}
+function undo() { if (!history.length) return; data = history.pop(); markDirty(); render(); }
+function sizeInfo() {
+  const W = data.world.width, H = data.world.height, d = Math.hypot(W, H);
+  document.getElementById('sizeinfo').innerHTML = `${(W/1000).toFixed(1)} x ${(H/1000).toFixed(1)} km = ${(W*H/1e6).toFixed(0)} km²<br>Running corner to corner: about ${fmtMin(d)} (at a guessed ${RUN_SPEED} m/s)`;
+}
+['ww','wh'].forEach(id => document.getElementById(id).addEventListener('change', () => {
+  snapshot(); data.world.width = +document.getElementById('ww').value; data.world.height = +document.getElementById('wh').value; sizeInfo(); markDirty(); render();
+}));
+document.getElementById('save').onclick = save;
+document.getElementById('undo').onclick = undo;
+document.getElementById('reload').onclick = () => { if (!dirty || confirm('Throw away unsaved changes?')) load(); };
+document.getElementById('mode').onchange = render;
+document.getElementById('showRoads').onchange = render;
+window.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); undo(); }
+});
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+load();
+</script>
+</body>
+</html>

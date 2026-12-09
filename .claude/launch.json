@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "map-editor",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/map-editor/server.js"],
+      "port": 5178
+    }
+  ]
+}

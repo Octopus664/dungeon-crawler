@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "notes": "World skeleton map. Units are meters. x grows east, y grows south (north is at the top). Danger is 0 (safe) to 10 (deadliest); it is a placeholder until level ranges are decided.",
+  "world": {
+    "width": 6000,
+    "height": 6000,
+    "borders": {
+      "north": "Mountains (future expansion beyond the capital)",
+      "west": "Mountains",
+      "south": "Mountains",
+      "east": "Sea"
+    }
+  },
+  "stages": ["Starter", "Early", "Early to mid", "Mid", "Mid to late", "Late", "Special"],
+  "zones": [
+    {
+      "id": "quillowen_vale",
+      "name": "Quillowen Vale",
+      "stage": "Starter",
+      "danger": 1,
+      "polygon": [[2000, 4300], [3800, 4200], [3950, 5650], [2050, 5700]]
+    },
+    {
+      "id": "hartwyn_wilds",
+      "name": "Hartwyn Wilds",
+      "stage": "Early",
+      "danger": 2,
+      "polygon": [[350, 2700], [2200, 2600], [2300, 4300], [2000, 4300], [2050, 5700], [400, 5600]]
+    },
+    {
+      "id": "orrundeth_hills",
+      "name": "Orrundeth Hills",
+      "stage": "Early to mid",
+      "danger": 3,
+      "polygon": [[2200, 2600], [4000, 2500], [4300, 4400], [3800, 4200], [2300, 4300]]
+    },
+    {
+      "id": "gannock_coast",
+      "name": "Gannock Coast",
+      "stage": "Mid",
+      "danger": 5,
+      "polygon": [[4000, 2500], [5500, 2200], [5650, 4400], [4300, 4400]]
+    },
+    {
+      "id": "sullowmere_mire",
+      "name": "Sullowmere Mire",
+      "stage": "Mid to late",
+      "danger": 6,
+      "polygon": [[3700, 850], [5400, 650], [5500, 2200], [4000, 2500]]
+    },
+    {
+      "id": "dolmarrec_heartlands",
+      "name": "Dolmarrec Heartlands",
+      "stage": "Late",
+      "danger": 8,
+      "polygon": [[350, 600], [3700, 850], [4000, 2500], [2200, 2600], [350, 2700]]
+    },
+    {
+      "id": "thallow_valley",
+      "name": "Thallow Valley",
+      "stage": "Special",
+      "danger": 0,
+      "polygon": [[4300, 4400], [5650, 4400], [5650, 5650], [3950, 5650], [3800, 4200]]
+    }
+  ],
+  "settlements": [
+    { "id": "quillowen", "name": "Quillowen", "zone": "quillowen_vale", "kind": "town", "x": 2900, "y": 4950 },
+    { "id": "ellowreth", "name": "Ellowreth", "zone": "hartwyn_wilds", "kind": "town", "x": 1250, "y": 3900 },
+    { "id": "orrundeth", "name": "Orrundeth", "zone": "orrundeth_hills", "kind": "town", "x": 3050, "y": 3450 },
+    { "id": "gannock_quay", "name": "Gannock Quay", "zone": "gannock_coast", "kind": "town", "x": 5150, "y": 3300 },
+    { "id": "sullowmere", "name": "Sullowmere", "zone": "sullowmere_mire", "kind": "town", "x": 4650, "y": 1550 },
+    { "id": "dolmarrec", "name": "Dolmarrec", "zone": "dolmarrec_heartlands", "kind": "capital", "x": 2000, "y": 1500 },
+    { "id": "thallow", "name": "Thallow settlement (name TBD)", "zone": "thallow_valley", "kind": "town", "x": 4850, "y": 5050 }
+  ],
+  "roads": [
+    ["quillowen", "ellowreth"],
+    ["quillowen", "orrundeth"],
+    ["ellowreth", "orrundeth"],
+    ["orrundeth", "gannock_quay"],
+    ["gannock_quay", "sullowmere"],
+    ["sullowmere", "dolmarrec"],
+    ["orrundeth", "dolmarrec"],
+    ["quillowen", "thallow"]
+  ],
+  "hotspots": [
+    { "id": "orrundeth_deep_mines", "name": "Deep mines (close to town, hard to reach)", "danger": 7, "x": 3450, "y": 3050, "radius": 250 },
+    { "id": "dolmarrec_patrolled_ring", "name": "Patrolled ring (safe)", "danger": 2, "x": 2000, "y": 1500, "radius": 700 },
+    { "id": "gannock_wreck_reef", "name": "Wreck reef", "danger": 7, "x": 5500, "y": 3900, "radius": 220 },
+    { "id": "thallow_border_pass", "name": "Border pass (Thallow trade point)", "danger": 0, "x": 3950, "y": 4900, "radius": 120 }
+  ]
+}
