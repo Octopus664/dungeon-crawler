@@ -76,7 +76,7 @@
 const NS = 'http://www.w3.org/2000/svg';
 const svg = document.getElementById('svg');
 const RUN_SPEED = 6;      // m/s, guess for a running player
-const STAGE_COL = { 'Starter':'#7cc576', 'Early':'#b5d36a', 'Early to mid':'#e3d15a', 'Mid':'#eea84a', 'Mid to late':'#e2773f', 'Late':'#c2453b', 'Special':'#8db8ea' };
+const STAGE_COL = { 'Starter':'#7cc576', 'Early':'#b5d36a', 'Early to mid':'#e3d15a', 'Mid':'#eea84a', 'Mid to late':'#e2773f', 'Late':'#c2453b', 'Endgame':'#7a2a6a', 'Hub':'#e8d9a8', 'Special':'#8db8ea' };
 let data, history = [], sel = null, dirty = false, view = null;
 
 const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };

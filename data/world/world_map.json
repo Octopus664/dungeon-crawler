@@ -1,91 +1,501 @@
 {
-  "version": 1,
-  "notes": "World skeleton map. Units are meters. x grows east, y grows south (north is at the top). Danger is 0 (safe) to 10 (deadliest); it is a placeholder until level ranges are decided.",
+  "version": 2,
+  "notes": "World skeleton map. Units are meters. x grows east, y grows south (north is at the top). Danger is 0 (safe) to 10 (deadliest); a placeholder until level ranges are decided.",
   "world": {
-    "width": 6000,
-    "height": 6000,
+    "width": 9000,
+    "height": 9000,
     "borders": {
-      "north": "Mountains (future expansion beyond the capital)",
+      "north": "Mountains",
       "west": "Mountains",
       "south": "Mountains",
       "east": "Sea"
     }
   },
-  "stages": ["Starter", "Early", "Early to mid", "Mid", "Mid to late", "Late", "Special"],
+  "stages": [
+    "Starter",
+    "Early",
+    "Early to mid",
+    "Mid",
+    "Mid to late",
+    "Late",
+    "Endgame",
+    "Hub",
+    "Special"
+  ],
   "zones": [
+    {
+      "id": "dolmarrec_heartlands",
+      "name": "Dolmarrec Heartlands",
+      "stage": "Hub",
+      "danger": 2,
+      "polygon": [
+        [
+          3450,
+          3450
+        ],
+        [
+          5550,
+          3450
+        ],
+        [
+          5550,
+          5550
+        ],
+        [
+          3450,
+          5550
+        ]
+      ]
+    },
     {
       "id": "quillowen_vale",
       "name": "Quillowen Vale",
       "stage": "Starter",
       "danger": 1,
-      "polygon": [[2000, 4300], [3800, 4200], [3950, 5650], [2050, 5700]]
+      "polygon": [
+        [
+          3450,
+          5550
+        ],
+        [
+          5550,
+          5550
+        ],
+        [
+          5550,
+          6450
+        ],
+        [
+          5850,
+          7950
+        ],
+        [
+          3150,
+          7950
+        ],
+        [
+          3450,
+          6450
+        ]
+      ]
     },
     {
       "id": "hartwyn_wilds",
       "name": "Hartwyn Wilds",
       "stage": "Early",
       "danger": 2,
-      "polygon": [[350, 2700], [2200, 2600], [2300, 4300], [2000, 4300], [2050, 5700], [400, 5600]]
-    },
-    {
-      "id": "orrundeth_hills",
-      "name": "Orrundeth Hills",
-      "stage": "Early to mid",
-      "danger": 3,
-      "polygon": [[2200, 2600], [4000, 2500], [4300, 4400], [3800, 4200], [2300, 4300]]
-    },
-    {
-      "id": "gannock_coast",
-      "name": "Gannock Coast",
-      "stage": "Mid",
-      "danger": 5,
-      "polygon": [[4000, 2500], [5500, 2200], [5650, 4400], [4300, 4400]]
-    },
-    {
-      "id": "sullowmere_mire",
-      "name": "Sullowmere Mire",
-      "stage": "Mid to late",
-      "danger": 6,
-      "polygon": [[3700, 850], [5400, 650], [5500, 2200], [4000, 2500]]
-    },
-    {
-      "id": "dolmarrec_heartlands",
-      "name": "Dolmarrec Heartlands",
-      "stage": "Late",
-      "danger": 8,
-      "polygon": [[350, 600], [3700, 850], [4000, 2500], [2200, 2600], [350, 2700]]
+      "polygon": [
+        [
+          1050,
+          5550
+        ],
+        [
+          3450,
+          5550
+        ],
+        [
+          3450,
+          6450
+        ],
+        [
+          3150,
+          7950
+        ],
+        [
+          1050,
+          7950
+        ]
+      ]
     },
     {
       "id": "thallow_valley",
       "name": "Thallow Valley",
       "stage": "Special",
       "danger": 0,
-      "polygon": [[4300, 4400], [5650, 4400], [5650, 5650], [3950, 5650], [3800, 4200]]
+      "polygon": [
+        [
+          5550,
+          6450
+        ],
+        [
+          7950,
+          6450
+        ],
+        [
+          7950,
+          7950
+        ],
+        [
+          5850,
+          7950
+        ]
+      ]
+    },
+    {
+      "id": "orrundeth_hills",
+      "name": "Orrundeth Hills",
+      "stage": "Early to mid",
+      "danger": 4,
+      "polygon": [
+        [
+          1050,
+          3450
+        ],
+        [
+          3450,
+          3450
+        ],
+        [
+          3450,
+          5550
+        ],
+        [
+          1050,
+          5550
+        ]
+      ]
+    },
+    {
+      "id": "gannock_coast",
+      "name": "Gannock Coast",
+      "stage": "Mid",
+      "danger": 5,
+      "polygon": [
+        [
+          5550,
+          3450
+        ],
+        [
+          7950,
+          3450
+        ],
+        [
+          7950,
+          6450
+        ],
+        [
+          5550,
+          6450
+        ],
+        [
+          5550,
+          5550
+        ]
+      ]
+    },
+    {
+      "id": "sullowmere_mire",
+      "name": "Sullowmere Mire",
+      "stage": "Mid to late",
+      "danger": 6,
+      "polygon": [
+        [
+          1050,
+          1050
+        ],
+        [
+          3900,
+          1050
+        ],
+        [
+          3450,
+          3450
+        ],
+        [
+          1050,
+          3450
+        ]
+      ]
+    },
+    {
+      "id": "northern_heights",
+      "name": "Northern Heights (name TBD)",
+      "stage": "Late",
+      "danger": 8,
+      "polygon": [
+        [
+          3900,
+          1050
+        ],
+        [
+          7950,
+          1050
+        ],
+        [
+          7950,
+          3450
+        ],
+        [
+          5550,
+          3450
+        ],
+        [
+          3450,
+          3450
+        ]
+      ]
+    },
+    {
+      "id": "fraymarch_south",
+      "name": "Fraymarch (south)",
+      "stage": "Early to mid",
+      "danger": 3,
+      "polygon": [
+        [
+          0,
+          7950
+        ],
+        [
+          9000,
+          7950
+        ],
+        [
+          9000,
+          9000
+        ],
+        [
+          0,
+          9000
+        ]
+      ]
+    },
+    {
+      "id": "fraymarch_west",
+      "name": "Fraymarch (west)",
+      "stage": "Mid to late",
+      "danger": 6,
+      "polygon": [
+        [
+          0,
+          2250
+        ],
+        [
+          1050,
+          2250
+        ],
+        [
+          1050,
+          7950
+        ],
+        [
+          0,
+          7950
+        ]
+      ]
+    },
+    {
+      "id": "fraymarch_east",
+      "name": "Fraymarch (east coast)",
+      "stage": "Mid to late",
+      "danger": 6,
+      "polygon": [
+        [
+          7950,
+          2250
+        ],
+        [
+          9000,
+          2250
+        ],
+        [
+          9000,
+          7950
+        ],
+        [
+          7950,
+          7950
+        ]
+      ]
+    },
+    {
+      "id": "fraymarch_north",
+      "name": "Fraymarch (north)",
+      "stage": "Endgame",
+      "danger": 10,
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          9000,
+          0
+        ],
+        [
+          9000,
+          2250
+        ],
+        [
+          7950,
+          2250
+        ],
+        [
+          7950,
+          1050
+        ],
+        [
+          1050,
+          1050
+        ],
+        [
+          1050,
+          2250
+        ],
+        [
+          0,
+          2250
+        ]
+      ]
     }
   ],
   "settlements": [
-    { "id": "quillowen", "name": "Quillowen", "zone": "quillowen_vale", "kind": "town", "x": 2900, "y": 4950 },
-    { "id": "ellowreth", "name": "Ellowreth", "zone": "hartwyn_wilds", "kind": "town", "x": 1250, "y": 3900 },
-    { "id": "orrundeth", "name": "Orrundeth", "zone": "orrundeth_hills", "kind": "town", "x": 3050, "y": 3450 },
-    { "id": "gannock_quay", "name": "Gannock Quay", "zone": "gannock_coast", "kind": "town", "x": 5150, "y": 3300 },
-    { "id": "sullowmere", "name": "Sullowmere", "zone": "sullowmere_mire", "kind": "town", "x": 4650, "y": 1550 },
-    { "id": "dolmarrec", "name": "Dolmarrec", "zone": "dolmarrec_heartlands", "kind": "capital", "x": 2000, "y": 1500 },
-    { "id": "thallow", "name": "Thallow settlement (name TBD)", "zone": "thallow_valley", "kind": "town", "x": 4850, "y": 5050 }
+    {
+      "id": "dolmarrec",
+      "name": "Dolmarrec",
+      "zone": "dolmarrec_heartlands",
+      "kind": "capital",
+      "x": 4500,
+      "y": 4500
+    },
+    {
+      "id": "quillowen",
+      "name": "Quillowen",
+      "zone": "quillowen_vale",
+      "kind": "town",
+      "x": 4500,
+      "y": 6825
+    },
+    {
+      "id": "ellowreth",
+      "name": "Ellowreth",
+      "zone": "hartwyn_wilds",
+      "kind": "town",
+      "x": 2100,
+      "y": 6750
+    },
+    {
+      "id": "orrundeth",
+      "name": "Orrundeth",
+      "zone": "orrundeth_hills",
+      "kind": "town",
+      "x": 2250,
+      "y": 4500
+    },
+    {
+      "id": "gannock_quay",
+      "name": "Gannock Quay",
+      "zone": "gannock_coast",
+      "kind": "town",
+      "x": 7575,
+      "y": 4950
+    },
+    {
+      "id": "sullowmere",
+      "name": "Sullowmere",
+      "zone": "sullowmere_mire",
+      "kind": "town",
+      "x": 2250,
+      "y": 2250
+    },
+    {
+      "id": "watchfort",
+      "name": "Northern outpost (name TBD)",
+      "zone": "northern_heights",
+      "kind": "outpost",
+      "x": 6000,
+      "y": 2325
+    },
+    {
+      "id": "thallow",
+      "name": "Thallow settlement (name TBD)",
+      "zone": "thallow_valley",
+      "kind": "town",
+      "x": 6900,
+      "y": 7275
+    }
   ],
   "roads": [
-    ["quillowen", "ellowreth"],
-    ["quillowen", "orrundeth"],
-    ["ellowreth", "orrundeth"],
-    ["orrundeth", "gannock_quay"],
-    ["gannock_quay", "sullowmere"],
-    ["sullowmere", "dolmarrec"],
-    ["orrundeth", "dolmarrec"],
-    ["quillowen", "thallow"]
+    [
+      "quillowen",
+      "dolmarrec"
+    ],
+    [
+      "quillowen",
+      "ellowreth"
+    ],
+    [
+      "quillowen",
+      "thallow"
+    ],
+    [
+      "ellowreth",
+      "orrundeth"
+    ],
+    [
+      "orrundeth",
+      "dolmarrec"
+    ],
+    [
+      "dolmarrec",
+      "gannock_quay"
+    ],
+    [
+      "dolmarrec",
+      "sullowmere"
+    ],
+    [
+      "dolmarrec",
+      "watchfort"
+    ]
   ],
   "hotspots": [
-    { "id": "orrundeth_deep_mines", "name": "Deep mines (close to town, hard to reach)", "danger": 7, "x": 3450, "y": 3050, "radius": 250 },
-    { "id": "dolmarrec_patrolled_ring", "name": "Patrolled ring (safe)", "danger": 2, "x": 2000, "y": 1500, "radius": 700 },
-    { "id": "gannock_wreck_reef", "name": "Wreck reef", "danger": 7, "x": 5500, "y": 3900, "radius": 220 },
-    { "id": "thallow_border_pass", "name": "Border pass (Thallow trade point)", "danger": 0, "x": 3950, "y": 4900, "radius": 120 }
+    {
+      "id": "dolmarrec_patrolled_ring",
+      "name": "Patrolled ring (safe)",
+      "danger": 0,
+      "x": 4500,
+      "y": 4500,
+      "radius": 825
+    },
+    {
+      "id": "orrundeth_deep_mines",
+      "name": "Deep mines (close to town, hard to reach)",
+      "danger": 7,
+      "x": 1575,
+      "y": 3900,
+      "radius": 330
+    },
+    {
+      "id": "gannock_wreck_reef",
+      "name": "Wreck reef",
+      "danger": 7,
+      "x": 8475,
+      "y": 5400,
+      "radius": 300
+    },
+    {
+      "id": "thallow_border_pass",
+      "name": "Border pass (Thallow trade point)",
+      "danger": 0,
+      "x": 5700,
+      "y": 7200,
+      "radius": 150
+    },
+    {
+      "id": "fraymarch_south_ruins",
+      "name": "Outskirt ruins to explore",
+      "danger": 5,
+      "x": 2250,
+      "y": 8475,
+      "radius": 330
+    },
+    {
+      "id": "fraymarch_north_deep",
+      "name": "Deadliest ground",
+      "danger": 10,
+      "x": 4500,
+      "y": 525,
+      "radius": 450
+    }
   ]
 }
