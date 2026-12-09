@@ -64,8 +64,9 @@ The live layout is in `data/world/world_map.json` and is edited hands-on in the 
 - Dolmarrec, the capital, sits in the centre of the world as the hub everyone passes through (user decision). A patrolled safe ring surrounds it.
 - Danger by direction (user decision): the south, where players arrive, is safer; the east and west sides are medium; north of the capital is the most dangerous.
 - The starting town, Quillowen, sits a little inland south of the capital, not in a corner (user decision). Hartwyn Wilds lies south-west, and the Thallow Valley is a walled pocket to the south-east, reached by a border pass from Quillowen.
-- Sides (proposed): Orrundeth Hills to the west, Gannock Coast to the east. North (proposed): Sullowmere Mire in the north-west and a late zone, the Northern Heights (name to be decided), with an outpost.
-- The outer edge of the whole world is a frontier ring to explore (user decision). Proposed name: **the Fraymarch**, the frayed edge of the known lands (no match found in other games or books). Its danger follows the same rule: milder in the south, medium on the sides, deadliest in the north (endgame).
+- Sides (proposed): Orrundeth Hills to the west, Gannock Coast to the east. North (proposed): Sullowmere Mire in the north-west and a late zone, the **Skelvarn Heights**, with an outpost.
+- The outer edge of the whole world is a frontier ring to explore (user decision), named **the Fraymarch**, the frayed edge of the known lands. The user left naming to Claude. No match was found in other games or books for Fraymarch or Skelvarn.
+- The editor map is only a skeleton. The real map is roughly round, not square, and zone borders are natural and irregular, never straight lines (user decision). Its danger follows the same rule: milder in the south, medium on the sides, deadliest in the north (endgame).
 - Beyond the ring: mountains north, west and south, sea to the east.
 - Danger is a 0 to 10 placeholder per zone until level ranges are decided, plus hotspots: Orrundeth's deep mines (close to town, hard to reach), a wreck reef off Gannock, ruins on the southern outskirts, and the deadliest ground in the far north.
 

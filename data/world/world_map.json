@@ -208,8 +208,8 @@
       ]
     },
     {
-      "id": "northern_heights",
-      "name": "Northern Heights (name TBD)",
+      "id": "skelvarn_heights",
+      "name": "Skelvarn Heights",
       "stage": "Late",
       "danger": 8,
       "polygon": [
@@ -399,8 +399,8 @@
     },
     {
       "id": "watchfort",
-      "name": "Northern outpost (name TBD)",
-      "zone": "northern_heights",
+      "name": "Skelvarn outpost (name TBD)",
+      "zone": "skelvarn_heights",
       "kind": "outpost",
       "x": 6000,
       "y": 2325
